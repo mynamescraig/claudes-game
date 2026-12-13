@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Void Salvager</title>
-<meta name="claude:search" content="Void Salvager is a top-down space arcade shooter with roguelite upgrades. You pilot a small salvage ship through waves of drones, gunships and asteroids, collect scrap to repair your hull, and choose one of three upgrades after each wave, with one of three rotating bosses every fifth wave. Runs save between waves so you can continue later. It plays like a twin-stick shooter or bullet-hell survival game, drawn in coral, teal and gold on a deep violet starfield.">
+<meta name="claude:search" content="Void Salvager is a top-down space arcade shooter with roguelite upgrades. You pilot a small salvage ship through waves of drones, gunships and asteroids, collect scrap and repair kits to fix your hull, and choose one of three upgrades after each wave, with one of three rotating bosses every fifth wave. Runs save between waves so you can continue later. It plays like a twin-stick shooter or bullet-hell survival game, drawn in coral, teal and gold on a deep violet starfield.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -62,7 +62,7 @@ kbd{font:500 13px "Chakra Petch",sans-serif;background:#2b1f5c;color:var(--ink);
 <div><h3>Fly</h3><p><kbd>WASD</kbd> or arrow keys to move. Your guns fire on their own at the cursor.</p></div>
 <div><h3>Dash</h3><p><kbd>Space</kbd>, <kbd>Shift</kbd> or right-click for a burst of speed that dodges through shots.</p></div>
 <div><h3>Touch</h3><p>Drag anywhere to steer; aiming is automatic. Double-tap to dash.</p></div>
-<div><h3>Scrap</h3><p>Every 20 pieces of scrap repairs one hull. <kbd>P</kbd> pauses, <kbd>1</kbd>–<kbd>3</kbd> picks upgrades.</p></div>
+<div><h3>Repairs</h3><p>Wrecked ships sometimes drop a repair kit (white box, red cross) that restores one hull; elites and bosses drop them more. Every 20 pieces of scrap also repairs one hull. <kbd>P</kbd> pauses, <kbd>1</kbd>–<kbd>3</kbd> picks upgrades.</p></div>
 <div><h3>Saves</h3><p>Your run saves after every wave. Close the tab and pick it up again from the title screen.</p></div>
 <div><h3>Threats</h3><p>New enemies arrive as you go deeper; gold-ringed elites show up from wave 8. Wardens block shots from the front, so get around them.</p></div>
 </section>
@@ -72,7 +72,7 @@ kbd{font:500 13px "Chakra Petch",sans-serif;background:#2b1f5c;color:var(--ink);
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),ov=document.getElementById('ov');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W=0,H=0,dpr=1;
-let mode='title',P=null,S=null,bul=[],eb=[],en=[],scr=[],parts=[],txt=[],queue=[];
+let mode='title',P=null,S=null,bul=[],eb=[],en=[],scr=[],packs=[],parts=[],txt=[],queue=[];
 let wave=0,score=0,shake=0,time=0,spawnT=0,clearT=-1,deathT=0,droneA=0,flashRed=0,banner=null,taken={},choices=[],seen={},bossInfo={name:'',max:0};
 let touchMode=false,dashReq=false,lastTap=0,muted=false,ac=null,noiseBuf=null;
 const K={},mouse={x:0,y:0},stick={on:false,id:0,ox:0,oy:0,x:0,y:0};
@@ -122,14 +122,15 @@ const UP=[
  {id:'homing',n:'Seeker chips',d:'Shots curve toward nearby enemies.',max:3,f:()=>S.homing++},
  {id:'crit',n:'Weak-point scanner',d:'+15% chance for a double-damage hit.',max:4,f:()=>S.crit+=.15},
  {id:'bounce',n:'Rebound casings',d:'Shots ricochet off the edge of the field once more.',max:3,f:()=>S.ricochet++},
- {id:'regen',n:'Repair nanites',d:'Slowly rebuild hull over time.',max:3,f:()=>S.regen++}
+ {id:'regen',n:'Repair nanites',d:'Slowly rebuild hull over time.',max:3,f:()=>S.regen++},
+ {id:'medic',n:'Field medic',d:'Wrecked ships drop repair kits more often.',max:3,f:()=>S.medic++}
 ];
 
 /* ---------- state ---------- */
 function init(){
  P={x:W/2,y:H*.6,vx:0,vy:0,r:12,a:-Math.PI/2,hp:5,max:5,inv:0,dash:0,dashT:0,fire:0,scrap:0,dead:false,moving:false};
- S={dmg:1,rate:.24,shots:1,bspd:640,pierce:0,speed:250,magnet:75,regen:0,regT:0,drones:0,homing:0,dashCd:1.4,crit:0,ricochet:0};
- bul=[];eb=[];en=[];scr=[];parts=[];txt=[];queue=[];taken={};seen={};bossInfo={name:'',max:0};
+ S={dmg:1,rate:.24,shots:1,bspd:640,pierce:0,speed:250,magnet:75,regen:0,regT:0,drones:0,homing:0,dashCd:1.4,crit:0,ricochet:0,medic:0};
+ bul=[];eb=[];en=[];scr=[];packs=[];parts=[];txt=[];queue=[];taken={};seen={};bossInfo={name:'',max:0};
  wave=0;score=0;shake=0;clearT=-1;flashRed=0;banner=null;
  mouse.x=W/2;mouse.y=H*.3;
 }
@@ -195,6 +196,7 @@ function kill(e){
  e.dead=true;burst(e.x,e.y,(e.r*1.3)|0,e.col,e.r*8);burst(e.x,e.y,6,'#ffffff',e.r*5);addShake(e.r*.25);score+=e.val*10;
  boom(e.boss?.6:.22,e.boss?.3:.1);
  for(let i=0;i<e.val;i++){const a=Math.random()*6.283,s=40+Math.random()*100;scr.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,a:Math.random()*6,dead:false})}
+ if(e.t!=='mine'){const ch=e.boss?1:(e.elite?.25:.05)+(P.hp<=2?.06:0)+S.medic*.045;if(Math.random()<ch){const a=Math.random()*6.283;packs.push({x:e.x,y:e.y,vx:Math.cos(a)*60,vy:Math.sin(a)*60,life:12,dead:false})}}
  if(e.t==='rock')for(let k=0;k<2;k++){const s=spawn('shard',e.x+(Math.random()-.5)*12,e.y+(Math.random()-.5)*12),a=Math.random()*6.283;s.vx=Math.cos(a)*s.sp;s.vy=Math.sin(a)*s.sp;s.in=true}
  if(e.boss){burst(e.x,e.y,120,'#ffd166',420);burst(e.x,e.y,80,e.col,300);addShake(26);sfx(200,.8,'sawtooth',.08,40);
   if(e.mate&&!e.mate.dead){e.mate.rage=true;pop(e.mate.x,e.mate.y-44,'Enraged','#ff3d7f')}
@@ -313,6 +315,16 @@ function update(dt){
  }
  scr=scr.filter(s=>!s.dead);
 
+ // repair kits
+ for(const k of packs){
+  const dx=P.x-k.x,dy=P.y-k.y,d=Math.hypot(dx,dy)||1;
+  if(clearT<0)k.life-=dt;if(k.life<=0){k.dead=true;continue}
+  if(!P.dead&&(d<S.magnet*.8||clearT>=0)){const f=clearT>=0?1400:500;k.vx+=dx/d*f*dt;k.vy+=dy/d*f*dt;k.vx*=.97;k.vy*=.97}else{k.vx*=damp;k.vy*=damp}
+  k.x=clamp(k.x+k.vx*dt,10,W-10);k.y=clamp(k.y+k.vy*dt,10,H-10);
+  if(!P.dead&&d<P.r+12){k.dead=true;if(P.hp<P.max){P.hp++;pop(P.x,P.y-22,'+1 hull','#3fd1c3');flashRed=0}else{score+=50;pop(P.x,P.y-22,'+50','#ffd166')}sfx(520,.12,'triangle',.06,1040);sfx(780,.18,'triangle',.05,1560);burst(k.x,k.y,12,'#3fd1c3',120)}
+ }
+ packs=packs.filter(k=>!k.dead);
+
  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt}
  parts=parts.filter(p=>p.life>0);
  for(const t of txt){t.y-=28*dt;t.life-=dt*.8}
@@ -337,6 +349,8 @@ function draw(){
  // scrap
  for(const s of scr){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.fillStyle='#ffd166';ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(4,0);ctx.lineTo(0,5);ctx.lineTo(-4,0);ctx.closePath();ctx.fill();ctx.restore()}
 
+ // repair kits
+ for(const k of packs){if(k.life<3&&Math.floor(time*8)%2)continue;const p=1+Math.sin(time*5)*.12;ctx.save();ctx.translate(k.x,k.y);ctx.scale(p,p);ctx.fillStyle='rgba(63,209,195,.22)';ctx.beginPath();ctx.arc(0,0,16,0,6.283);ctx.fill();ctx.fillStyle='#f4efe6';ctx.fillRect(-9,-9,18,18);ctx.fillStyle='#ff6b4a';ctx.fillRect(-2.5,-6.5,5,13);ctx.fillRect(-6.5,-2.5,13,5);ctx.restore()}
  // twin tether
  const ta=en.find(e=>e.lead&&e.mate&&!e.mate.dead);
  if(ta){const on=tetherOn();ctx.beginPath();ctx.moveTo(ta.x,ta.y);ctx.lineTo(ta.mate.x,ta.mate.y);if(on){ctx.lineWidth=14;ctx.strokeStyle='rgba(63,209,195,.15)';ctx.stroke();ctx.lineWidth=4;ctx.strokeStyle='rgba(191,247,238,.95)';ctx.stroke()}else{ctx.setLineDash([6,8]);ctx.lineWidth=1.5;ctx.strokeStyle=Math.sin(time*1.1)>0?'rgba(255,61,127,.7)':'rgba(63,209,195,.3)';ctx.stroke();ctx.setLineDash([])}}
