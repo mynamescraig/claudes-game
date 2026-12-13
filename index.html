@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Void Salvager</title>
-<meta name="claude:search" content="Void Salvager is a top-down space arcade shooter with roguelite upgrades. You pilot a small salvage ship through waves of drones, gunships and asteroids, collect scrap and repair kits to fix your hull, and choose one of three upgrades after each wave, with one of three rotating bosses every fifth wave, rare upgrades like missiles, arc lightning and shields, and endless harder sectors. Runs save between waves so you can continue later. It plays like a twin-stick shooter or bullet-hell survival game, drawn in coral, teal and gold on a deep violet starfield.">
+<title>Arcade</title>
+<meta name="claude:search" content="A small browser arcade with two games that save progress. Void Salvager is a top-down space shooter with roguelite upgrades, rotating bosses and endless sectors; Starforge is a sliding merge puzzle where you combine dust, moons and planets up to stars and quasars and fill a codex. Dark violet starfield look with coral, teal and gold accents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -19,6 +19,40 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 </style>
 </head>
 <body>
+<script>window.Arcade={cur:""}</script>
+<section id="hub" hidden>
+<style>
+.hub{max-width:1140px;margin:0 auto;padding:28px 16px 48px}
+.hub-h h1{font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0 0 6px}
+.hub-h p{margin:0 0 22px;color:var(--dim);max-width:60ch}
+.hub-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.gc{display:grid;grid-template-rows:auto 1fr;border-radius:18px;overflow:hidden;background:var(--panel);color:var(--ink);text-decoration:none;box-shadow:0 0 0 1px #3a2c74;transition:transform .15s,box-shadow .15s}
+.gc:hover,.gc:focus-visible{transform:translateY(-4px);box-shadow:0 0 0 2px var(--teal),0 20px 50px -24px #3fd1c3aa;outline:none}
+.gc svg{display:block;width:100%;height:auto;background:#0b0820}
+.gc div{padding:16px 18px 18px;display:grid;gap:8px;align-content:start}
+.gc h2{margin:0;font-size:26px;line-height:1.1}
+.gc p{margin:0;color:var(--dim)}
+.gc .st{color:var(--gold);font:500 15px "Chakra Petch",sans-serif;min-height:1.4em}
+.gc .play{justify-self:start;margin-top:4px;background:var(--coral);color:var(--bg);border-radius:10px;padding:10px 20px;font:700 16px "Chakra Petch",sans-serif}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);text-decoration:none;font:500 15px "Chakra Petch",sans-serif;margin-bottom:4px}
+.back:hover,.back:focus-visible{color:var(--teal)}
+</style>
+<div class="hub">
+<header class="hub-h"><h1>Arcade</h1><p>Pick a game. Your progress saves in this browser as you play, so you can leave and come back anytime.</p></header>
+<div class="hub-cards">
+<a class="gc" href="#salvager">
+<svg viewBox="0 0 400 200" aria-hidden="true"><defs><radialGradient id="hn1" cx=".2" cy=".2" r=".7"><stop offset="0" stop-color="#ff3d7f" stop-opacity=".35"/><stop offset="1" stop-color="#0b0820" stop-opacity="0"/></radialGradient></defs><rect width="400" height="200" fill="url(#hn1)"/><g fill="#f4efe6" opacity=".7"><rect x="30" y="150" width="2" height="2"/><rect x="90" y="40" width="2" height="2"/><rect x="160" y="170" width="1.5" height="1.5"/><rect x="250" y="30" width="2" height="2"/><rect x="330" y="120" width="1.5" height="1.5"/><rect x="370" y="60" width="2" height="2"/><rect x="200" y="90" width="1.5" height="1.5"/></g><g stroke="#bff7ee" stroke-width="3" stroke-linecap="round"><line x1="170" y1="118" x2="186" y2="110"/><line x1="214" y1="96" x2="230" y2="88"/><line x1="262" y1="78" x2="278" y2="70"/></g><g transform="translate(140 132) rotate(-27)"><path d="M0-4 -16 0 -6 0z" fill="#ff9a3d"/><path d="M26 0-6-14 0 0-6 14z" fill="#f4efe6" stroke="#ff6b4a" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="7" cy="0" rx="5" ry="3" fill="#3fd1c3"/></g><g transform="translate(310 62) rotate(150)"><path d="M18 0-3-12-12-5-7 0-12 5-3 12z" fill="#1c1438" stroke="#ff6b4a" stroke-width="2"/></g><g transform="translate(250 150)"><path d="M15 0 7.5 13-7.5 13-15 0-7.5-13 7.5-13z" fill="#1c1438" stroke="#ffd166" stroke-width="2"/><circle cx="-3" cy="-2" r="4" fill="#ffd166"/></g><circle cx="300" cy="150" r="5" fill="#ff6fa0"/><circle cx="320" cy="135" r="5" fill="#ff6fa0"/><g fill="#ffd166"><path d="M90 70l4 5-4 5-4-5z"/><path d="M110 92l4 5-4 5-4-5z"/></g></svg>
+<div><h2>Void Salvager</h2><p>Top-down space shooter. Survive the waves, build your ship from upgrades and take down rotating bosses.</p><p class="st" id="st-salvager"></p><span class="play">Play</span></div>
+</a>
+<a class="gc" href="#starforge">
+<svg viewBox="0 0 400 200" aria-hidden="true"><defs><radialGradient id="o1" cx=".34" cy=".3"><stop offset="0" stop-color="#e6e1d6"/><stop offset=".75" stop-color="#8d877a"/></radialGradient><radialGradient id="o2" cx=".34" cy=".3"><stop offset="0" stop-color="#5fb6ff"/><stop offset=".75" stop-color="#1d4fa0"/></radialGradient><radialGradient id="o3" cx=".34" cy=".3"><stop offset="0" stop-color="#fff3b0"/><stop offset=".75" stop-color="#ffb020"/></radialGradient><radialGradient id="o4" cx=".34" cy=".3"><stop offset="0" stop-color="#ffd166"/><stop offset=".75" stop-color="#b5762a"/></radialGradient><radialGradient id="o5" cx=".34" cy=".3"><stop offset="0" stop-color="#9c8fc9"/><stop offset=".75" stop-color="#4b4170"/></radialGradient><filter id="gl"><feGaussianBlur stdDeviation="5"/></filter></defs><rect width="400" height="200" fill="#0b0820"/><g fill="#160f33"><rect x="110" y="14" width="40" height="40" rx="8"/><rect x="156" y="14" width="40" height="40" rx="8"/><rect x="202" y="14" width="40" height="40" rx="8"/><rect x="248" y="14" width="40" height="40" rx="8"/><rect x="110" y="60" width="40" height="40" rx="8"/><rect x="156" y="60" width="40" height="40" rx="8"/><rect x="202" y="60" width="40" height="40" rx="8"/><rect x="248" y="60" width="40" height="40" rx="8"/><rect x="110" y="106" width="40" height="40" rx="8"/><rect x="156" y="106" width="40" height="40" rx="8"/><rect x="202" y="106" width="40" height="40" rx="8"/><rect x="248" y="106" width="40" height="40" rx="8"/><rect x="110" y="152" width="40" height="40" rx="8"/><rect x="156" y="152" width="40" height="40" rx="8"/><rect x="202" y="152" width="40" height="40" rx="8"/><rect x="248" y="152" width="40" height="40" rx="8"/></g><circle cx="130" cy="34" r="9" fill="url(#o5)"/><circle cx="222" cy="34" r="12" fill="url(#o1)"/><circle cx="176" cy="80" r="14" fill="url(#o2)"/><ellipse cx="268" cy="126" rx="21" ry="6" fill="none" stroke="#ffd166" stroke-width="2.5" transform="rotate(-18 268 126)"/><circle cx="268" cy="126" r="15" fill="url(#o4)"/><circle cx="222" cy="172" r="17" fill="#ffb020" filter="url(#gl)"/><circle cx="222" cy="172" r="15" fill="url(#o3)"/><circle cx="130" cy="126" r="9" fill="url(#o5)"/></svg>
+<div><h2>Starforge</h2><p>Slide and merge space objects, from dust to quasars. Fill in your codex as you discover new ones.</p><p class="st" id="st-starforge"></p><span class="play">Play</span></div>
+</a>
+</div>
+</div>
+</section>
+<section id="salvager" hidden>
+
 <style>
 main{max-width:1140px;margin:0 auto;padding:18px 16px 40px}
 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:12px}
@@ -48,6 +82,7 @@ button.alt{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px #3a2c74
 .bar .best b{color:var(--gold);font-family:"Chakra Petch",sans-serif}
 </style>
 <main>
+<a class="back" href="#">← All games</a>
 <header><h1>Void Salvager</h1><p>Strip the wreck field, survive the swarm, bolt on upgrades.</p></header>
 <div class="rig"><canvas id="cv"></canvas><div id="ov" class="ov"></div></div>
 <div class="bar"><button id="snd">Sound: on</button><button id="pz">Pause</button><span class="best">Best score <b id="bestv">0</b></span></div>
@@ -70,6 +105,86 @@ kbd{font:500 13px "Chakra Petch",sans-serif;background:#2b1f5c;color:var(--ink);
 <div><h3>Deep runs</h3><p>From wave 8, gold rare upgrades can appear. Each boss kill earns a reroll (<kbd>R</kbd>). Past wave 15 you enter Sector 2: everything is faster, and elites gain affixes — teal ring is swift, pink ring bursts into bullets when destroyed.</p></div>
 </section>
 
+</section>
+<section id="starforge" hidden>
+<style>
+.sfm{max-width:1140px;margin:0 auto;padding:18px 16px 48px}
+.sfm header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:14px}
+.sfm header p{margin:0;color:var(--dim)}
+.sf{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.sf{grid-template-columns:minmax(0,1fr)}}
+.sf-wrap{position:relative;width:100%;max-width:520px;margin:0 auto}
+.sf-board{--g:2.4%;--s:calc((100% - 5*var(--g))/4);position:relative;aspect-ratio:1;width:100%;border-radius:20px;background:linear-gradient(160deg,#2b1f5c,#130c2b 60%,#2a1030);box-shadow:0 0 0 1px #3a2c74,0 20px 60px -24px #ff3d7f55;touch-action:none;user-select:none;-webkit-user-select:none}
+.sf-cell,.sf-tile{position:absolute;width:var(--s);height:var(--s);left:calc(var(--g) + var(--c)*(var(--s) + var(--g)));top:calc(var(--g) + var(--r)*(var(--s) + var(--g)));border-radius:14px}
+.sf-cell{background:rgba(11,8,32,.55)}
+.sf-tile{display:grid;place-items:center;background:rgba(244,239,230,.04);transition:left .11s ease,top .11s ease;z-index:2}
+.sf-tile.dying{z-index:1}
+.sf-tile .o{position:relative;display:block;width:var(--z);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,var(--a),var(--b) 72%);box-shadow:inset -5px -7px 12px rgba(0,0,0,.35);margin-top:-14%}
+.sf-tile span{position:absolute;bottom:6%;left:4%;right:4%;text-align:center;font:500 clamp(10px,2.6vw,13px) "Chakra Petch",sans-serif;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o9::after{content:"";position:absolute;inset:30% -32%;border:3px solid rgba(255,209,102,.8);border-radius:50%;transform:rotate(-18deg)}
+.o10{box-shadow:inset -5px -7px 12px rgba(0,0,0,.35),inset 0 -6px 0 rgba(255,255,255,.08),inset 0 7px 0 rgba(0,0,0,.12)!important}
+.o11,.o12,.o13{box-shadow:0 0 18px 4px var(--b)!important}
+.o13{box-shadow:0 0 22px 6px #b48bff,0 0 4px 2px #fff!important}
+.o14{background:#05030c!important;box-shadow:0 0 16px 3px #ff3d7f88!important}
+.o14::after{content:"";position:absolute;inset:32% -36%;border-radius:50%;border:4px solid #ff9a3d;border-left-color:#ff3d7f;border-right-color:#ffd166;transform:rotate(-14deg);animation:spin 4s linear infinite}
+.o15{box-shadow:0 0 26px 8px #ff3d7f,0 0 6px 2px #fff!important}
+.o15::before{content:"";position:absolute;left:44%;width:12%;top:-60%;bottom:-60%;background:linear-gradient(transparent,#bfe9ff,transparent);border-radius:6px}
+@keyframes spin{to{transform:rotate(346deg)}}
+.sf-tile.new{animation:sfin .18s ease-out}
+.sf-tile.pop{animation:sfpop .2s ease-out}
+.sf-tile.swallow{animation:sfeat .32s ease-in forwards}
+@keyframes sfin{from{transform:scale(.2);opacity:0}}
+@keyframes sfpop{50%{transform:scale(1.14)}}
+@keyframes sfeat{to{transform:scale(0) rotate(240deg);opacity:0}}
+.sf-board.bump{animation:bump .14s}
+@keyframes bump{50%{transform:translate(var(--bx,0),var(--by,0))}}
+.sf-board.aiming .sf-tile{cursor:crosshair}
+.sf-board.aiming .sf-tile:hover{box-shadow:0 0 0 3px #ff3d7f}
+.sf-msg{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px;border-radius:20px;background:rgba(11,8,32,.82);backdrop-filter:blur(3px)}
+.sf-msg h2{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05}
+.sf-msg p{margin:0;color:var(--dim)}
+.sf-toast{position:absolute;left:50%;top:-14px;z-index:6;transform:translate(-50%,-6px);opacity:0;pointer-events:none;background:var(--gold);color:var(--bg);font:700 15px "Chakra Petch",sans-serif;padding:6px 14px;border-radius:999px;white-space:nowrap;transition:opacity .2s,transform .2s}
+.sf-toast.show{opacity:1;transform:translate(-50%,0)}
+.sf-side{display:grid;gap:14px}
+.sf-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sf-stats div{background:var(--panel);border-radius:14px;padding:10px 14px}
+.sf-stats small{display:block;color:var(--dim);font-size:13px}
+.sf-stats b{font:700 28px "Chakra Petch",sans-serif}
+.sf-btns{display:flex;flex-wrap:wrap;gap:10px}
+.sf-btns button.alt{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px #3a2c74}
+.sf-btns button:disabled{opacity:.4;cursor:default}
+.sf-btns #sf-hole{background:#2a1030;color:#ff9ec0;box-shadow:0 0 0 1px #ff3d7f88}
+.sf-hint{margin:0;color:var(--dim);font-size:15px}
+.sf-codex{background:var(--panel);border-radius:14px;padding:14px 16px}
+.sf-codex h3{margin:0 0 2px;font:700 18px "Chakra Petch",sans-serif;color:var(--teal)}
+.sf-codex p{margin:0 0 10px;color:var(--dim);font-size:14px}
+.sf-codex ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px 6px}
+.sf-codex li{display:grid;justify-items:center;gap:4px;text-align:center;font-size:12px;color:var(--ink);line-height:1.2}
+.sf-codex li .o{position:relative;display:block;width:34px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,var(--a),var(--b) 72%)}
+.sf-codex li.locked{color:#5c5280}
+.sf-codex li.locked .o{background:#1f1745;box-shadow:inset 0 0 0 1px #3a2c74}
+.sf-codex li .o9::after{border-width:2px}
+.sf-codex li .o14::after{border-width:2px}
+.sf-help{margin:0;color:var(--dim);font-size:15px}
+</style>
+<div class="sfm">
+<a class="back" href="#">← All games</a>
+<header><h1>Starforge</h1><p>Slide to merge matching bodies. Two moons make an ice world, and so on up to a quasar.</p></header>
+<div class="sf">
+<div class="sf-wrap">
+<div class="sf-toast" id="sf-toast"></div>
+<div class="sf-board" id="sf-board"><div id="sf-cells"></div><div id="sf-tiles"></div><div class="sf-msg" id="sf-msg" hidden></div></div>
+</div>
+<div class="sf-side">
+<div class="sf-stats"><div><small>Score</small><b id="sf-score">0</b></div><div><small>Best</small><b id="sf-best">0</b></div></div>
+<div class="sf-btns"><button class="alt" id="sf-undo">Undo</button><button id="sf-hole">Black hole</button><button class="alt" id="sf-new">New board</button></div>
+<p class="sf-hint" id="sf-hint"></p>
+<div class="sf-codex"><h3>Codex</h3><p id="sf-count"></p><ul id="sf-codex"></ul></div>
+<p class="sf-help">Arrow keys or <kbd>WASD</kbd> to slide, or swipe on the board. <kbd>U</kbd> undoes your last move (3 per board). <kbd>B</kbd> arms a black hole, which swallows any one body; you earn more as your score climbs. The board saves after every move.</p>
+</div>
+</div>
+</div>
+</section>
 <script>
 {
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),ov=document.getElementById('ov');
@@ -531,6 +646,7 @@ const snd=document.getElementById('snd');
 snd.addEventListener('click',()=>{muted=!muted;snd.textContent='Sound: '+(muted?'off':'on');initAudio()});
 
 addEventListener('keydown',e=>{
+ if(window.Arcade.cur!=='salvager')return;
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&mode==='play')e.preventDefault();
  K[e.code]=true;
  if(e.repeat)return;
@@ -559,10 +675,184 @@ cv.addEventListener('pointermove',e=>{
 const endStick=e=>{if(e.pointerId===stick.id)stick.on=false};
 cv.addEventListener('pointerup',endStick);cv.addEventListener('pointercancel',endStick);
 
+window.Arcade.salvager={
+ enter(){fit();if(mode==='title'){init();showTitle()}},
+ leave(){if(mode==='play')pause()},
+ status(){const d=loadRun();return d?'Run saved · wave '+((+d.wave||0)+1)+' · '+(+d.score||0).toLocaleString()+' points':(best?'Best score '+best.toLocaleString():'New game')}
+};
 init();showTitle();
 let last=performance.now();
-function loop(t){const dt=Math.min(.033,Math.max(0,(t-last)/1000));last=t;for(const s of stars){s.y+=s.z*dt*.012;if(s.y>1)s.y-=1}if(mode==='play')update(dt);draw();requestAnimationFrame(loop)}
+function loop(t){if(window.Arcade.cur!=='salvager'){last=t;requestAnimationFrame(loop);return}const dt=Math.min(.033,Math.max(0,(t-last)/1000));last=t;for(const s of stars){s.y+=s.z*dt*.012;if(s.y>1)s.y-=1}if(mode==='play')update(dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+}
+</script>
+<script>
+{
+const A=window.Arcade,$=id=>document.getElementById(id);
+const board=$('sf-board'),tilesEl=$('sf-tiles'),cellsEl=$('sf-cells'),msg=$('sf-msg'),toastEl=$('sf-toast');
+const scoreEl=$('sf-score'),bestEl=$('sf-best'),undoB=$('sf-undo'),holeB=$('sf-hole'),newB=$('sf-new'),hint=$('sf-hint'),codexEl=$('sf-codex'),countEl=$('sf-count');
+const N=4,SKEY='starforge-board',PKEY='starforge-profile';
+const TIERS=[
+ ['Dust','#d6cff0','#6e6690'],['Pebble','#d9c3a5','#7a6650'],['Rock','#b8ab9c','#5e554b'],['Asteroid','#b3a6e0','#4b4170'],
+ ['Moon','#f1ede4','#8d877a'],['Ice world','#e4fffb','#3fa5b8'],['Desert world','#ffd89a','#c06a2b'],['Ocean world','#7cc6ff','#1d4fa0'],
+ ['Ringed giant','#ffe08a','#b5762a'],['Gas giant','#ffb38a','#a33d4a'],['Star','#fff6c4','#ffb020'],['Blue giant','#eef8ff','#4a8bff'],
+ ['Neutron star','#ffffff','#b48bff'],['Black hole','#05030c','#05030c'],['Quasar','#ffffff','#ff3d7f']
+];
+const MAXT=TIERS.length;
+let tiles=[],nid=1,score=0,undoLeft=3,holes=1,holeAt=1000,prev=null,over=false,aiming=false,starMade=false,loaded=false,toastT=0;
+let prof={best:0,codex:0,games:0};
+try{const p=JSON.parse(localStorage.getItem(PKEY)||'null');if(p&&typeof p==='object')prof={best:+p.best||0,codex:Math.min(MAXT,+p.codex||0),games:+p.games||0}}catch(e){}
+const els=new Map();
+
+for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='sf-cell';d.style.setProperty('--r',i/N|0);d.style.setProperty('--c',i%N);cellsEl.appendChild(d)}
+
+function saveProf(){try{localStorage.setItem(PKEY,JSON.stringify(prof))}catch(e){}}
+function snap(){return{tiles:tiles.filter(t=>!t.dying).map(t=>[t.t,t.r,t.c]),score,holes,holeAt,starMade}}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(Object.assign({v:1},snap(),{undoLeft,prev,over})))}catch(e){}}
+function readSave(){try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');return d&&d.v===1&&Array.isArray(d.tiles)&&d.tiles.length?d:null}catch(e){return null}}
+const okT=t=>Math.max(1,Math.min(MAXT,t|0)),okRC=v=>Math.max(0,Math.min(N-1,v|0));
+function clearDom(){tilesEl.textContent='';els.clear()}
+function restore(s){
+ clearDom();const seen=new Set();tiles=[];
+ for(const a of s.tiles){if(!Array.isArray(a))continue;const r=okRC(a[1]),c=okRC(a[2]),k=r*N+c;if(seen.has(k))continue;seen.add(k);tiles.push({id:nid++,t:okT(a[0]),r,c,fresh:true})}
+ score=+s.score||0;holes=Math.max(0,+s.holes||0);holeAt=+s.holeAt||1000;starMade=!!s.starMade;
+}
+function load(){const d=readSave();if(!d)return false;restore(d);undoLeft=Math.max(0,+d.undoLeft||0);prev=d.prev&&Array.isArray(d.prev.tiles)?d.prev:null;over=!!d.over;return true}
+
+function empties(){const occ=new Set(tiles.filter(t=>!t.dying).map(t=>t.r*N+t.c)),out=[];for(let i=0;i<N*N;i++)if(!occ.has(i))out.push(i);return out}
+function addRandom(){const e=empties();if(!e.length)return;const i=e[Math.random()*e.length|0],t=Math.random()<.9?1:2;tiles.push({id:nid++,t,r:i/N|0,c:i%N,fresh:true});discover(t)}
+function discover(t){if(t>prof.codex){const first=prof.codex>0;prof.codex=t;saveProf();if(first&&t>2)toast('Discovered: '+TIERS[t-1][0])}}
+function canMove(){
+ const g=Array.from({length:N},()=>Array(N).fill(0));for(const t of tiles)if(!t.dying)g[t.r][t.c]=t.t;
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const v=g[r][c];if(!v)return true;if(c<N-1&&g[r][c+1]===v&&v<MAXT)return true;if(r<N-1&&g[r+1][c]===v&&v<MAXT)return true}
+ return false;
+}
+function newGame(){clearDom();tiles=[];score=0;undoLeft=3;holes=1;holeAt=1000;prev=null;over=false;starMade=false;aiming=false;addRandom();addRandom();prof.games++;saveProf();hideMsg();render();save()}
+
+function move(dir){
+ if(over||aiming||!msg.hidden)return;
+ const [dr,dc]=[[-1,0],[0,1],[1,0],[0,-1]][dir];
+ const g=Array.from({length:N},()=>Array(N).fill(null));
+ for(const t of tiles)if(!t.dying)g[t.r][t.c]=t;
+ const before=snap(),rs=[0,1,2,3],cs=[0,1,2,3];if(dr===1)rs.reverse();if(dc===1)cs.reverse();
+ let moved=false,gain=0;const merged=new Set();
+ for(const r of rs)for(const c of cs){
+  const t=g[r][c];if(!t)continue;
+  let nr=r,nc=c;
+  for(;;){const ar=nr+dr,ac=nc+dc;if(ar<0||ar>=N||ac<0||ac>=N||g[ar][ac])break;nr=ar;nc=ac}
+  const ar=nr+dr,ac=nc+dc,o=ar>=0&&ar<N&&ac>=0&&ac<N?g[ar][ac]:null;
+  if(o&&o.t===t.t&&!merged.has(o)&&o.t<MAXT){
+   g[r][c]=null;t.r=ar;t.c=ac;t.dying=true;o.t++;o.pop=true;merged.add(o);gain+=2**o.t;moved=true;discover(o.t);
+   if(o.t===11&&!starMade){starMade=true;toast('You forged a Star!')}
+   if(o.t===MAXT)toast('A quasar ignites!');
+  }else if(nr!==r||nc!==c){g[r][c]=null;g[nr][nc]=t;t.r=nr;t.c=nc;moved=true}
+ }
+ if(!moved){bump(dr,dc);return}
+ prev=before;score+=gain;
+ if(score>prof.best){prof.best=score;saveProf()}
+ let earned=0;while(score>=holeAt){holes++;holeAt+=1500;earned++}
+ if(earned)toast('+'+earned+' black hole charge');
+ addRandom();
+ over=!canMove();
+ render();save();
+ if(over)setTimeout(showOver,260);
+}
+function bump(dr,dc){board.style.setProperty('--bx',dc*6+'px');board.style.setProperty('--by',dr*6+'px');board.classList.remove('bump');void board.offsetWidth;board.classList.add('bump')}
+
+function orb(t){const[n,a,b]=TIERS[t-1];return`<i class="o o${t}" style="--a:${a};--b:${b};--z:${Math.min(78,30+t*3.4).toFixed(1)}%"></i><span>${n}</span>`}
+function paint(d,tv,anim){if(d._want!==tv)return;d.innerHTML=orb(tv);if(anim){d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop')}}
+function render(){
+ for(const t of tiles){
+  let d=els.get(t.id);
+  if(!d){d=document.createElement('div');d.className='sf-tile';d.dataset.id=t.id;tilesEl.appendChild(d);els.set(t.id,d)}
+  d.style.setProperty('--r',t.r);d.style.setProperty('--c',t.c);
+  if(t.dying)d.classList.add('dying');
+  const tv=t.t;
+  if(d._want!==tv){d._want=tv;if(t.pop)setTimeout(()=>paint(d,tv,true),100);else paint(d,tv,false)}
+  if(t.fresh){d.classList.remove('new');void d.offsetWidth;d.classList.add('new')}
+  t.fresh=false;t.pop=false;
+ }
+ const dying=tiles.filter(t=>t.dying);tiles=tiles.filter(t=>!t.dying);
+ if(dying.length)setTimeout(()=>{for(const t of dying){els.get(t.id)?.remove();els.delete(t.id)}},120);
+ scoreEl.textContent=score.toLocaleString();bestEl.textContent=prof.best.toLocaleString();
+ undoB.textContent=`Undo (${undoLeft})`;undoB.disabled=!prev||undoLeft<=0;
+ holeB.textContent=aiming?'Cancel black hole':`Black hole (${holes})`;holeB.disabled=holes<=0&&!aiming;
+ hint.textContent=aiming?'Tap or click a body to swallow it.':`Next black hole charge at ${holeAt.toLocaleString()} points.`;
+ board.classList.toggle('aiming',aiming);
+ countEl.textContent=`Discovered ${prof.codex} of ${MAXT}, across ${prof.games} board${prof.games===1?'':'s'}.`;
+ codexEl.innerHTML=TIERS.map((x,i)=>i<prof.codex?`<li><i class="o o${i+1}" style="--a:${x[1]};--b:${x[2]}"></i>${x[0]}</li>`:`<li class="locked"><i class="o"></i>?</li>`).join('');
+}
+
+function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),1700)}
+function hideMsg(){msg.hidden=true;msg.innerHTML=''}
+function showOver(){
+ if(!over)return;
+ msg.hidden=false;
+ msg.innerHTML=`<h2>System locked</h2><p>No moves left · ${score.toLocaleString()} points${score>=prof.best&&score>0?' · new best':''}</p><div class="sf-btns">${prev&&undoLeft>0?`<button class="alt" data-act="undo">Undo (${undoLeft})</button>`:''}${holes>0?`<button id="x" data-act="hole" style="background:#2a1030;color:#ff9ec0">Use a black hole (${holes})</button>`:''}<button data-act="new">New board</button></div>`;
+ msg.querySelector('button')?.focus({preventScroll:true});
+}
+function askNew(){
+ if(over||!tiles.length){newGame();return}
+ msg.hidden=false;
+ msg.innerHTML=`<h2>Start over?</h2><p>This board (${score.toLocaleString()} points) will be lost.</p><div class="sf-btns"><button data-act="new">Start over</button><button class="alt" data-act="keep">Keep playing</button></div>`;
+ msg.querySelector('button')?.focus({preventScroll:true});
+}
+function undo(){if(!prev||undoLeft<=0)return;const p=prev;restore(p);undoLeft--;prev=null;over=false;aiming=false;hideMsg();render();save()}
+function toggleHole(){if(aiming){aiming=false}else if(holes>0){aiming=true;hideMsg()}render()}
+function swallow(id){
+ const t=tiles.find(x=>x.id===id);if(!t||!aiming)return;
+ prev=snap();holes--;aiming=false;
+ const d=els.get(id);tiles=tiles.filter(x=>x!==t);els.delete(id);
+ if(d){d.classList.add('swallow');setTimeout(()=>d.remove(),330)}
+ over=!canMove();hideMsg();render();save();toast('Swallowed: '+TIERS[t.t-1][0]);
+}
+
+msg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
+ if(a==='new')newGame();else if(a==='keep')hideMsg();else if(a==='undo')undo();else if(a==='hole')toggleHole()});
+undoB.addEventListener('click',undo);holeB.addEventListener('click',toggleHole);newB.addEventListener('click',askNew);
+
+let sx=0,sy=0,sid=null;
+board.addEventListener('pointerdown',e=>{if(e.target.closest('.sf-msg'))return;sid=e.pointerId;sx=e.clientX;sy=e.clientY;try{board.setPointerCapture(e.pointerId)}catch(err){}});
+board.addEventListener('pointerup',e=>{
+ if(e.pointerId!==sid)return;sid=null;
+ const dx=e.clientX-sx,dy=e.clientY-sy;
+ if(Math.max(Math.abs(dx),Math.abs(dy))>28){if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:3);else move(dy>0?2:0);return}
+ if(aiming){const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.sf-tile');if(el)swallow(+el.dataset.id)}
+});
+board.addEventListener('pointercancel',()=>{sid=null});
+
+addEventListener('keydown',e=>{
+ if(A.cur!=='starforge'||e.altKey||e.ctrlKey||e.metaKey)return;
+ const k={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3}[e.code];
+ if(k!==undefined){e.preventDefault();if(!e.repeat)move(k);return}
+ if(e.code==='KeyU')undo();
+ else if(e.code==='KeyB')toggleHole();
+ else if(e.code==='Escape'&&aiming){aiming=false;render()}
+});
+
+A.starforge={
+ enter(){if(!loaded){loaded=true;if(load())render();else newGame()}else render();if(over)showOver()},
+ leave(){if(aiming){aiming=false;render()}},
+ status(){const d=readSave();if(d&&!d.over)return`Board in progress · ${(+d.score||0).toLocaleString()} points`;return prof.best?`Best score ${prof.best.toLocaleString()} · codex ${prof.codex}/${MAXT}`:'New game'}
+};
+}
+</script>
+<script>
+{
+const A=window.Arcade,ids=['hub','salvager','starforge'],V={};
+for(const k of ids)V[k]=document.getElementById(k);
+function show(){
+ let h=location.hash.slice(1);if(!ids.includes(h)||h==='hub')h='hub';
+ if(A.cur&&A.cur!==h&&A[A.cur]&&A[A.cur].leave)A[A.cur].leave();
+ for(const k of ids)V[k].hidden=k!==h;
+ A.cur=h;
+ if(h==='hub'){for(const g of ['salvager','starforge']){const el=document.getElementById('st-'+g);try{el.textContent=A[g].status()}catch(e){el.textContent=''}}}
+ else A[h].enter();
+ try{localStorage.setItem('arcade-last',h)}catch(e){}
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',show);
+show();
 }
 </script>
 </body>
