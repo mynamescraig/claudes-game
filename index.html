@@ -101,7 +101,7 @@ kbd{font:500 13px "Chakra Petch",sans-serif;background:#2b1f5c;color:var(--ink);
 <div><h3>Touch</h3><p>Drag anywhere to steer; aiming is automatic. Double-tap to dash.</p></div>
 <div><h3>Repairs</h3><p>Wrecked ships sometimes drop a repair kit (white box, red cross) that restores one hull; elites and bosses drop them more. Every 20 pieces of scrap also repairs one hull. <kbd>P</kbd> pauses, <kbd>1</kbd>–<kbd>3</kbd> picks upgrades.</p></div>
 <div><h3>Saves</h3><p>Your run saves after every wave. Close the tab and pick it up again from the title screen.</p></div>
-<div><h3>Threats</h3><p>New enemies arrive as you go deeper; gold-ringed elites show up from wave 8. Wardens block shots from the front, so get around them.</p></div>
+<div><h3>Threats</h3><p>Collisions with a boss cost 2 hull, not 1. New enemies arrive as you go deeper; gold-ringed elites show up from wave 8. Wardens block shots from the front, so get around them.</p></div>
 <div><h3>Deep runs</h3><p>From wave 8, gold rare upgrades can appear. Each boss kill earns a reroll (<kbd>R</kbd>). Past wave 15 you enter Sector 2: everything is faster, and elites gain affixes — teal ring is swift, pink ring bursts into bullets when destroyed.</p></div>
 </section>
 
@@ -288,7 +288,7 @@ const UP=[
  {id:'medic',n:'Field medic',d:'Wrecked ships drop repair kits more often.',max:3,f:()=>S.medic++},
  {id:'chain',n:'Arc coil',d:'Every hit arcs to one more nearby enemy for half damage.',max:2,rare:1,f:()=>S.chain++},
  {id:'shock',n:'Shock dash',d:'Dashing releases a shockwave that damages enemies and erases nearby shots.',max:2,rare:1,f:()=>S.shock++},
- {id:'shield',n:'Overshield',d:'A shield absorbs one hit, then recharges. Faster at level 2.',max:2,rare:1,f:()=>{S.shield++;P.sh=1}},
+ {id:'shield',n:'Overshield',d:'A shield absorbs 1 damage from a hit, then recharges. Faster at level 2.',max:2,rare:1,f:()=>{S.shield++;P.sh=1}},
  {id:'missile',n:'Missile pod',d:'Launches homing missiles that explode on impact.',max:2,rare:1,f:()=>S.missile++},
  {id:'volatile',n:'Volatile rounds',d:'Enemies you destroy explode and damage their neighbors.',max:2,rare:1,f:()=>S.volatile++},
  {id:'stand',n:'Last stand',d:'Survive one fatal hit with 1 hull and a huge blast. One charge per level.',max:2,rare:1,f:()=>P.stand++}
@@ -387,10 +387,10 @@ function chainHit(src){
   if(!t)break;zaps.push({x1:from.x,y1:from.y,x2:t.x,y2:t.y,life:.15});done.push(t);hitE(t,S.dmg*.5,t.x,t.y);from=t}
 }
 function clearShots(x,y,R){for(const b of eb)if(Math.hypot(b.x-x,b.y-y)<R)b.dead=true}
-function hurt(src){
+function hurt(src,dmg=1){
  if(src)lastSrc=src;
- if(P.sh>0){P.sh=0;P.shT=0;P.inv=.7;burst(P.x,P.y,24,'#3fd1c3',220);rings.push({x:P.x,y:P.y,R:40,life:.3,max:.3,col:'#3fd1c3'});sfx(900,.2,'triangle',.06,300);addShake(5);return}
- P.hp--;P.inv=1.2;addShake(12);burst(P.x,P.y,18,'#ff6b4a',220);sfx(130,.28,'sawtooth',.08,50);flashRed=.25;
+ if(P.sh>0){P.sh=0;P.shT=0;P.inv=.7;burst(P.x,P.y,24,'#3fd1c3',220);rings.push({x:P.x,y:P.y,R:40,life:.3,max:.3,col:'#3fd1c3'});sfx(900,.2,'triangle',.06,300);addShake(5);dmg--;if(dmg<=0)return}
+ P.hp-=dmg;P.inv=1.2;addShake(dmg>1?20:12);if(dmg>1){pop(P.x,P.y-26,'-'+dmg+' hull','#ff6b4a');burst(P.x,P.y,30,'#ffd166',300)}burst(P.x,P.y,18,'#ff6b4a',220);sfx(130,.28,'sawtooth',.08,50);flashRed=.25;
  if(P.hp<=0&&P.stand>0){P.stand--;cx.stands++;P.hp=1;P.inv=2.2;clearShots(P.x,P.y,320);explode(P.x,P.y,170,S.dmg*6,'#ffd166');pop(P.x,P.y-30,'Last stand!','#ffd166');sfx(160,.9,'sawtooth',.09,900);return}
  if(P.hp<=0){P.dead=true;deathT=1.7;burst(P.x,P.y,80,'#f4efe6',400);burst(P.x,P.y,60,'#ff6b4a',300);addShake(26);boom(.6,.3)}
 }
@@ -499,7 +499,7 @@ function update(dt){
   if(SEP.has(e.t)&&e.st!=='dash'){for(const o of en){if(o===e||o.dead||o.boss||o.t==='mine')continue;const ox=e.x-o.x,oy=e.y-o.y,od=Math.hypot(ox,oy),m=e.r+o.r;if(od>0&&od<m){e.vx+=ox/od*(m-od)*6;e.vy+=oy/od*(m-od)*6}}}
   e.x+=e.vx*dt;e.y+=e.vy*dt;
   if(!P.dead){
-   if(P.inv<=0&&d<e.r+P.r-4){hurt(e.t);P.vx=-dx/d*420;P.vy=-dy/d*420;if(!e.boss)hitE(e,2,e.x,e.y)}
+   if(P.inv<=0&&d<e.r+P.r-4){hurt(e.t,e.boss?2:1);const kb=e.boss?650:420;P.vx=-dx/d*kb;P.vy=-dy/d*kb;if(!e.boss)hitE(e,2,e.x,e.y)}
    for(let k=0;k<S.drones&&!e.dead;k++){const a=droneA+k/S.drones*6.283,qx=P.x+Math.cos(a)*44,qy=P.y+Math.sin(a)*44;if(e.dh<=0&&Math.hypot(e.x-qx,e.y-qy)<e.r+8){e.dh=.28;hitE(e,S.dmg*.9,qx,qy)}}
   }
  }
@@ -736,9 +736,9 @@ const CXE=[
  ['carrier','Carrier','Heavy launcher that keeps sending out mites until destroyed.',12]
 ];
 const CXB=[
- ['hive','Hive core','A rotating fortress that fires rings of bullets and releases drones. Fires faster below half health.',5],
- ['dread','Lance dreadnought','Sprays a bullet spiral, then lines up and rams across the field, bursting on every wall it hits.',10],
- ['twin','Twin sentinels','A linked pair joined by a beam that pulses on and off. Destroy one and the other turns furious.',15]
+ ['hive','Hive core','A rotating fortress that fires rings of bullets and releases drones. Fires faster below half health. Ramming it costs 2 hull.',5],
+ ['dread','Lance dreadnought','Sprays a bullet spiral, then lines up and rams across the field, bursting on every wall it hits. Getting rammed costs 2 hull.',10],
+ ['twin','Twin sentinels','A linked pair joined by a beam that pulses on and off. Destroy one and the other turns furious. Touching either costs 2 hull.',15]
 ];
 const CXN={};for(const x of [...CXE,...CXB])CXN[x[0]]=x[1];
 let cxTab='enemies';
